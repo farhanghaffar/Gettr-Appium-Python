@@ -1,0 +1,13 @@
+{
+  "platformName": "Android",
+  "deviceName": "vivo V40",
+  "automationName": "UiAutomator2",
+  "appium:app": "apps/gettr-1.74.1.apk",
+  "appium:udid": "10FEBU06QA0006P",
+  "appium:autoGrantPermissions": true,
+  "appium:autoAcceptAlerts": true,
+  "appium:disableHiddenApiPolicyPrePApp": true,
+  "appium:ignoreHiddenApiPolicyError": true,
+  "fullReset": true,
+  "noReset": false
+}

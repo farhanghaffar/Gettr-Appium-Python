@@ -1,0 +1,52 @@
+stages:
+  - install
+  - test
+  - report
+
+default:
+  image: mcr.microsoft.com/playwright/python:v1.49.0-jammy
+  variables:
+    PYTEST_WORKERS: "1"   #for now default, but can change it accordingly
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install allure-pytest
+    - pip install pytest-xdist   # for parallel workers
+
+cache:
+  paths:
+    - .cache/pip
+
+# Install dependencies
+install_dependencies:
+  stage: install
+  script:
+    - echo "✅ Dependencies installed successfully"
+  artifacts:
+    paths:
+      - .cache/pip
+
+# Run only web tests with configurable workers
+run_web_tests:
+  stage: test
+  script:
+    - echo "▶️ Running tests with $PYTEST_WORKERS workers"
+    - pytest tests/web --alluredir=reports/allure/web
+  when: manual
+  artifacts:
+    when: always
+    paths:
+      - reports/allure/web
+    expire_in: 2 months
+
+# Generate Allure HTML report for web tests
+generate_web_allure_report:
+  stage: report
+  image: registry.gitlab.com/allure-framework/allure-docker-service:latest
+  script:
+    - allure generate reports/allure/web -o reports/allure-report/web --clean
+  artifacts:
+    when: always
+    paths:
+      - reports/allure-report/web
+    expire_in: 2 months

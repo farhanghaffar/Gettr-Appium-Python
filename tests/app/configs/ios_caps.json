@@ -1,0 +1,17 @@
+{
+  "platformName": "iOS",
+  "appium:platformVersion": "18.3",
+  "appium:deviceName": "iPhone 16e",
+  "appium:udid": "00008140-000E283222A2801C",
+  "appium:automationName": "XCUITest",
+  "appium:app": "apps/gettr-1.72.1.ipa",
+  "appium:xcodeSigningId": "iPhone Developer",
+  "appium:updatedWDABundleId": "com.gettr.WebDriverAgentRunner",
+  "appium:useNewWDA": true,
+  "appium:showXcodeLog": true,
+  "appium:wdaStartupRetries": 3,
+  "appium:autoGrantPermissions": true,
+ "autoAcceptAlerts": true,
+  "fullReset": true,
+  "noReset": false
+}

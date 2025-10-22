@@ -1,0 +1,17 @@
+{
+  "platformName": "iOS",
+  "appium:platformVersion": "18.5",
+  "appium:deviceName": "iPhone SE",
+  "appium:udid": "00008110-001109290E11A01E",
+  "appium:automationName": "XCUITest",
+  "appium:app": "apps/gettr-1.72.1.ipa",
+  "appium:xcodeSigningId": "iPhone Developer",
+  "appium:updatedWDABundleId": "com.gettr.WebDriverAgentRunner",
+  "appium:useNewWDA": true,
+  "appium:showXcodeLog": true,
+  "appium:wdaStartupRetries": 3,
+  "appium:autoGrantPermissions": true,
+  "appium:autoAcceptAlerts": true,
+  "appium:fullReset": true,
+  "appium:noReset": false
+}

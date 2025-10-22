@@ -1,0 +1,28 @@
+{
+  "platformName": "Android",
+  "appium:platformVersion": "12.0",
+  "appium:deviceName": "Google Pixel 6",
+  "appium:automationName": "UiAutomator2",
+  "appium:app": "bs://253b77d1ba46fe55627dbfb4721c5cbf0fc4a090",
+  "appium:autoGrantPermissions": true,
+  "appium:autoAcceptAlerts": true,
+  "appium:disableHiddenApiPolicyPrePApp": true,
+  "appium:ignoreHiddenApiPolicyError": true,
+  "appium:newCommandTimeout": 300,
+  "appium:connectHardwareKeyboard": true,
+  "bstack:options": {
+    "projectName": "GETTR Mobile App Automation",
+    "buildName": "Android Tests",
+    "sessionName": "Android Test Session",
+    "debug": true,
+    "networkLogs": true,
+    "video": true,
+    "appiumLogs": true,
+    "deviceLogs": true,
+    "local": false
+  },
+  "fullReset": true,
+  "noReset": false
+}
+
+   

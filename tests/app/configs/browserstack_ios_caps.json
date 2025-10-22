@@ -1,0 +1,22 @@
+{
+  "platformName": "iOS",
+  "appium:deviceName": "iPhone 15",
+  "appium:automationName": "XCUITest",
+  "app": "bs://d90655ff503fe731a3c34333c37719e0f8820007",
+  "appium:xcodeSigningId": "iPhone Developer",
+  "appium:updatedWDABundleId": "com.gettr.WebDriverAgentRunner",
+  "appium:useNewWDA": true,
+  "appium:showXcodeLog": true,
+  "appium:wdaStartupRetries": 3,
+  "appium:autoGrantPermissions": true,
+  "autoAcceptAlerts": true,
+  "noReset": false,
+  "fullReset": false,
+  "bstack:options": {
+    "projectName": "GETTR Automation iOS",
+    "buildName": "GETTR Automation",
+    "sessionName": "iOS Test Session",
+    "debug": true,
+    "networkLogs": true
+  }
+}

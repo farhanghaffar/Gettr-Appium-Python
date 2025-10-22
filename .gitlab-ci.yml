@@ -1,0 +1,114 @@
+stages:
+  - test
+  - report
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  ALLURE_RESULTS_DIR: "reports"
+  ALLURE_REPORT_DIR: "allure-report"
+
+cache:
+  paths:
+    - .cache/pip/
+    - venv/
+
+# Base job template for BrowserStack testss
+.browserstack_test_template: &browserstack_test_template
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git curl jq bc
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - mkdir -p $ALLURE_RESULTS_DIR
+  script:
+    - source venv/bin/activate
+    - echo "Running $TEST_MODULE tests on $PLATFORM platform..."
+    - python -m pytest tests/mobile_app/tests/ -m stage_1 --platform $PLATFORM --env $BROWSERSTACK_PLATFORM -v -s --alluredir=$ALLURE_RESULTS_DIR --tb=short
+  artifacts:
+    when: always
+    paths:
+      - $ALLURE_RESULTS_DIR/
+    expire_in: 1 week
+  allow_failure: true 
+# Android BrowserStack Tests
+run_android_tests:
+  <<: *browserstack_test_template
+  variables:
+    PLATFORM: "android"
+    BROWSERSTACK_PLATFORM: "browserstack"
+  environment:
+    name: browserstack-android
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+      allow_failure: false
+
+# iOS BrowserStack Tests  
+run_ios_tests:
+  <<: *browserstack_test_template
+  variables:
+    PLATFORM: "ios"
+    BROWSERSTACK_PLATFORM: "browserstack"
+  environment:
+    name: browserstack-ios
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+      allow_failure: false
+
+# Generate and Deploy Allure Report
+generate_allure_report:
+  stage: report
+  image: python:3.11-slim
+  dependencies:
+    - run_android_tests
+    # - run_ios_tests
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl wget openjdk-11-jre-headless
+    - wget -O allure-commandline.tgz https://github.com/allure-framework/allure2/releases/download/2.24.0/allure-2.24.0.tgz
+    - tar -zxf allure-commandline.tgz
+    - export PATH=$PATH:$PWD/allure-2.24.0/bin
+  script:
+    - echo "Generating Allure report..."
+    - mkdir -p $ALLURE_REPORT_DIR
+    - allure generate $ALLURE_RESULTS_DIR -o $ALLURE_REPORT_DIR --clean
+    - echo "Creating single-file Allure report..."
+    - allure generate $ALLURE_RESULTS_DIR --single-file --clean -o allure-single-file
+    - cp allure-single-file/index.html allure-report-single.html
+    - echo "Allure reports generated successfully"
+  artifacts:
+    paths:
+      - allure-report-single.html
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+      allow_failure: false
+
+# Send Slack Test Report
+send_test_report:
+  stage: report
+  image: python:3.11-slim
+  dependencies:
+    - run_android_tests
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl jq bc
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install requests python-dotenv
+  script:
+    - source venv/bin/activate
+    - echo "📤 Sending Slack test report..."
+    - python send_slack_report.py
+  artifacts:
+    paths:
+      - test_results.json
+      - test_results.xml
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+      allow_failure: false
